@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShrinkRay · Sandbox monitor</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect width="36" height="36" rx="10" fill="#315CF6"/>
+      <path d="M8 12 18 6l10 6-10 6z" fill="white"/><path d="m8 18 10 6 10-6M8 24l10 6 10-6" stroke="#fff" stroke-width="2.65" stroke-linejoin="round"/>
+    </svg>ShrinkRay</div>
+    <div class="project"><span data-i="folder"></span><span id="repo">Posy</span></div>
+    <div class="spacer"></div>
+    <div id="connection" role="status">Connecting</div>
+    <label class="picker" id="runs" hidden><span data-i="history"></span><select id="history" aria-label="Run history"></select><span data-i="down"></span></label>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div><div class="title"><h1>Sandbox monitor</h1><span id="status" role="status"></span></div>
+      <p id="summary">Loading the latest run…</p></div>
+    <div class="actions">
+      <div class="runbox">
+        <label class="picker" id="limit"><select id="size" aria-label="Task limit" disabled><option value="1">1 task</option></select><span data-i="down"></span></label>
+        <button id="start" class="primary" disabled><span data-i="play"></span><span id="startLabel">Run live</span></button>
+      </div>
+      <small id="cost"></small>
+    </div>
+  </div>
+  <div id="alert" role="alert" hidden></div>
+  <section class="panel flow" aria-label="Execution overview">
+    <div id="stats"></div>
+    <div id="graph"></div>
+    <div id="deferred" hidden></div>
+  </section>
+  <div class="lower">
+    <section class="panel inspect">
+      <div class="panelhead" id="subject"></div>
+      <div id="tabs" aria-label="Evidence views"></div>
+      <div id="details"></div>
+    </section>
+    <section class="panel activity">
+      <div class="panelhead"><span data-i="pulse"></span><h2>Activity</h2><div class="spacer"></div><small id="feedLabel">Latest first</small></div>
+      <div id="feed" tabindex="0" aria-label="Run events, newest first"></div>
+    </section>
+  </div>
+  <footer><span id="runid"></span><div class="spacer"></div><div id="files"></div></footer>
+</main>
+</body>
+</html>

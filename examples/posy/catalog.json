@@ -1,0 +1,22 @@
+{
+ "flowers": {
+    "Peach Sorbet":"Coral poppies, garden roses and apricot ranunculus",
+    "Lilac Hour":"Lavender asters, lilac stocks and purple lisianthus",
+    "Sunday Sun":"Sunflowers, golden daisies and chamomile",
+    "Blush Crush":"Pink peonies, spray roses and soft white filler",
+    "First Light":"White daisies, butter roses and silver dollar eucalyptus",
+    "Cherry Kiss":"Scarlet ranunculus, pink poppies and berry stems",
+    "Soft Meadow":"Sage foliage, white cosmos and delicate pink asters",
+    "Buttercup":"Yellow tulips, creamy roses and mimosa",
+    "Orchid Muse":"Magenta orchids, lilac lisianthus and fern",
+    "Wild Honey":"Rust dahlias, golden poppies and dried grasses",
+    "Cloud Nine":"White roses, pale blue hydrangeas and eucalyptus",
+    "Ruby Velvet":"Burgundy roses, crimson carnations and blush ranunculus"
+ },
+ "zones":["Studio pickup","Central","East","North","North-East","West","South","Changi","Sentosa","Tuas","Jurong Island"],
+ "codes":["","WELCOME10","POSY15","BIRTHDAY","THANKYOU","STUDIO20","MEMBER","CORPORATE","FRIENDS","WEDDING","EARLYBIRD"],
+ "sizes":["Classic","Lush","Grand"],
+ "stages":["New","Preparing","Ready","Completed"],
+ "slots":["9–11 am","11 am–1 pm","1–3 pm","3–5 pm","5–7 pm"],
+ "occasions":["Just because","Birthday","Anniversary","Congratulations","Get well","Thank you","Wedding","Condolences"]
+}

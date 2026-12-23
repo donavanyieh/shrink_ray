@@ -1,0 +1,299 @@
+diff --git a/dispatch_sheet.py b/dispatch_sheet.py
+index 789d81d..df7a4f2 100644
+--- a/dispatch_sheet.py
++++ b/dispatch_sheet.py
+@@ -1,112 +1,7 @@
+ """Courier handover for one fulfilment date. Excludes pickups and closed jobs."""
+ 
+ 
+-def dispatch_windows(orders: list):
+-    windows = []
+-
+-    window = "9–11 am"
+-    stops = []
+-    ready = 0
+-    outstanding = 0
+-    for order in orders:
+-        if order["slot"] != window or order["zone"] == "Studio pickup":
+-            continue
+-        if order["stage"] == "Completed":
+-            continue
+-        if order["stage"] == "Ready":
+-            ready += 1
+-        balance = 0 if order["paid"] else order["total"]
+-        outstanding += balance
+-        stops.append(
+-            {
+-                "order": order["id"],
+-                "recipient": order["recipient"],
+-                "address": order["address"],
+-                "zone": order["zone"],
+-                "status": order["stage"],
+-                "payable": balance,
+-                "pieces": order["qty"],
+-            }
+-        )
+-    stops.sort(key=lambda stop: (stop["zone"], stop["address"], stop["order"]))
+-    windows.append(
+-        {
+-            "slot": window,
+-            "stops": stops,
+-            "ready": ready,
+-            "outstanding": outstanding,
+-        }
+-    )
+-
+-    window = "11 am–1 pm"
+-    stops = []
+-    ready = 0
+-    outstanding = 0
+-    for order in orders:
+-        if order["slot"] != window or order["zone"] == "Studio pickup":
+-            continue
+-        if order["stage"] == "Completed":
+-            continue
+-        if order["stage"] == "Ready":
+-            ready += 1
+-        balance = 0 if order["paid"] else order["total"]
+-        outstanding += balance
+-        stops.append(
+-            {
+-                "order": order["id"],
+-                "recipient": order["recipient"],
+-                "address": order["address"],
+-                "zone": order["zone"],
+-                "status": order["stage"],
+-                "payable": balance,
+-                "pieces": order["qty"],
+-            }
+-        )
+-    stops.sort(key=lambda stop: (stop["zone"], stop["address"], stop["order"]))
+-    windows.append(
+-        {
+-            "slot": window,
+-            "stops": stops,
+-            "ready": ready,
+-            "outstanding": outstanding,
+-        }
+-    )
+-
+-    window = "1–3 pm"
+-    stops = []
+-    ready = 0
+-    outstanding = 0
+-    for order in orders:
+-        if order["slot"] != window or order["zone"] == "Studio pickup":
+-            continue
+-        if order["stage"] == "Completed":
+-            continue
+-        if order["stage"] == "Ready":
+-            ready += 1
+-        balance = 0 if order["paid"] else order["total"]
+-        outstanding += balance
+-        stops.append(
+-            {
+-                "order": order["id"],
+-                "recipient": order["recipient"],
+-                "address": order["address"],
+-                "zone": order["zone"],
+-                "status": order["stage"],
+-                "payable": balance,
+-                "pieces": order["qty"],
+-            }
+-        )
+-    stops.sort(key=lambda stop: (stop["zone"], stop["address"], stop["order"]))
+-    windows.append(
+-        {
+-            "slot": window,
+-            "stops": stops,
+-            "ready": ready,
+-            "outstanding": outstanding,
+-        }
+-    )
+-
+-    window = "3–5 pm"
++def _build_window(orders, window):
+     stops = []
+     ready = 0
+     outstanding = 0
+@@ -131,47 +26,16 @@ def dispatch_windows(orders: list):
+             }
+         )
+     stops.sort(key=lambda stop: (stop["zone"], stop["address"], stop["order"]))
+-    windows.append(
+-        {
+-            "slot": window,
+-            "stops": stops,
+-            "ready": ready,
+-            "outstanding": outstanding,
+-        }
+-    )
++    return {
++        "slot": window,
++        "stops": stops,
++        "ready": ready,
++        "outstanding": outstanding,
++    }
+ 
+-    window = "5–7 pm"
+-    stops = []
+-    ready = 0
+-    outstanding = 0
+-    for order in orders:
+-        if order["slot"] != window or order["zone"] == "Studio pickup":
+-            continue
+-        if order["stage"] == "Completed":
+-            continue
+-        if order["stage"] == "Ready":
+-            ready += 1
+-        balance = 0 if order["paid"] else order["total"]
+-        outstanding += balance
+-        stops.append(
+-            {
+-                "order": order["id"],
+-                "recipient": order["recipient"],
+-                "address": order["address"],
+-                "zone": order["zone"],
+-                "status": order["stage"],
+-                "payable": balance,
+-                "pieces": order["qty"],
+-            }
+-        )
+-    stops.sort(key=lambda stop: (stop["zone"], stop["address"], stop["order"]))
+-    windows.append(
+-        {
+-            "slot": window,
+-            "stops": stops,
+-            "ready": ready,
+-            "outstanding": outstanding,
+-        }
+-    )
+ 
+-    return windows
++def dispatch_windows(orders: list):
++    windows = []
++    for window in ["9–11 am", "11 am–1 pm", "1–3 pm", "3–5 pm", "5–7 pm"]:
++        windows.append(_build_window(orders, window))
++    return windows
+\ No newline at end of file
+diff --git a/workbench.py b/workbench.py
+index 9911d00..cc90e4f 100644
+--- a/workbench.py
++++ b/workbench.py
+@@ -1,15 +1,14 @@
+ """Packing estimates per size. Only new and partially prepared jobs need supplies."""
+ 
+-
+-def prep_sheet(orders: list):
+-    return [classic_batch(orders), lush_batch(orders), grand_batch(orders)]
++_SIZE_CONFIG = {
++    "Classic": {"stems": 12, "sheets": 2, "ribbon": 60},
++    "Lush": {"stems": 20, "sheets": 3, "ribbon": 90},
++    "Grand": {"stems": 30, "sheets": 4, "ribbon": 120},
++}
+ 
+ 
+-def classic_batch(orders: list):
+-    size = "Classic"
+-    stems_per_piece = 12
+-    sheets_per_piece = 2
+-    ribbon_cm = 60
++def _batch(orders: list, size: str):
++    cfg = _SIZE_CONFIG[size]
+     recipes = {}
+     for order in orders:
+         if order["size"] != size or order["stage"] not in ("New", "Preparing"):
+@@ -34,80 +33,24 @@ def classic_batch(orders: list):
+     return {
+         "size": size,
+         "pieces": pieces,
+-        "stems": pieces * stems_per_piece,
+-        "sheets": pieces * sheets_per_piece,
+-        "ribbon_cm": pieces * ribbon_cm,
++        "stems": pieces * cfg["stems"],
++        "sheets": pieces * cfg["sheets"],
++        "ribbon_cm": pieces * cfg["ribbon"],
+         "recipes": sorted(recipes.values(), key=lambda item: item["bouquet"]),
+     }
+ 
+ 
++def prep_sheet(orders: list):
++    return [_batch(orders, size) for size in ("Classic", "Lush", "Grand")]
++
++
++def classic_batch(orders: list):
++    return _batch(orders, "Classic")
++
++
+ def lush_batch(orders: list):
+-    size = "Lush"
+-    stems_per_piece = 20
+-    sheets_per_piece = 3
+-    ribbon_cm = 90
+-    recipes = {}
+-    for order in orders:
+-        if order["size"] != size or order["stage"] not in ("New", "Preparing"):
+-            continue
+-        name = order["bouquet"]
+-        if name not in recipes:
+-            recipes[name] = {
+-                "bouquet": name,
+-                "pieces": 0,
+-                "in_progress": 0,
+-                "cards": 0,
+-                "orders": [],
+-            }
+-        batch = recipes[name]
+-        batch["pieces"] += order["qty"]
+-        if order["stage"] == "Preparing":
+-            batch["in_progress"] += order["qty"]
+-        if order["card"].strip():
+-            batch["cards"] += 1
+-        batch["orders"].append(order["id"])
+-    pieces = sum(item["pieces"] for item in recipes.values())
+-    return {
+-        "size": size,
+-        "pieces": pieces,
+-        "stems": pieces * stems_per_piece,
+-        "sheets": pieces * sheets_per_piece,
+-        "ribbon_cm": pieces * ribbon_cm,
+-        "recipes": sorted(recipes.values(), key=lambda item: item["bouquet"]),
+-    }
++    return _batch(orders, "Lush")
+ 
+ 
+ def grand_batch(orders: list):
+-    size = "Grand"
+-    stems_per_piece = 30
+-    sheets_per_piece = 4
+-    ribbon_cm = 120
+-    recipes = {}
+-    for order in orders:
+-        if order["size"] != size or order["stage"] not in ("New", "Preparing"):
+-            continue
+-        name = order["bouquet"]
+-        if name not in recipes:
+-            recipes[name] = {
+-                "bouquet": name,
+-                "pieces": 0,
+-                "in_progress": 0,
+-                "cards": 0,
+-                "orders": [],
+-            }
+-        batch = recipes[name]
+-        batch["pieces"] += order["qty"]
+-        if order["stage"] == "Preparing":
+-            batch["in_progress"] += order["qty"]
+-        if order["card"].strip():
+-            batch["cards"] += 1
+-        batch["orders"].append(order["id"])
+-    pieces = sum(item["pieces"] for item in recipes.values())
+-    return {
+-        "size": size,
+-        "pieces": pieces,
+-        "stems": pieces * stems_per_piece,
+-        "sheets": pieces * sheets_per_piece,
+-        "ribbon_cm": pieces * ribbon_cm,
+-        "recipes": sorted(recipes.values(), key=lambda item: item["bouquet"]),
+-    }
++    return _batch(orders, "Grand")
